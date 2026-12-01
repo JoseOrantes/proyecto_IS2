@@ -1,5 +1,5 @@
 <?php
-
+//revisión de carga de módulos y configuración principal del CRM ANTONY SEQUEN
 declare(strict_types=1);
 
 require_once __DIR__ . '/db/db.php';
