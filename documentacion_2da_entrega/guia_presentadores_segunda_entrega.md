@@ -87,7 +87,7 @@
 
 **Tiempo:** 2 min · **Expositor:** Pedro
 
-**Guion de exposición:** "Usamos inteligencia artificial para generar código, vistas, documentación e imágenes. Cada respuesta la tratamos como una propuesta: la ejecutamos y revisamos el resultado. Un ejemplo es el error de sintaxis en prospectos: la IA lo introdujo y el equipo lo detectó al cargar la página. Todos los prompts y sus correcciones están en el registro de prompts."
+**Guion de exposición:** "Usamos inteligencia artificial para generar código, vistas, documentación e imágenes. Tratamos sus respuestas como propuestas y revisamos el resultado. Un ejemplo es el error de sintaxis en prospectos; otro es una afirmación documental incorrecta sobre el IVA en cotizaciones, que aclaramos al comparar la documentación con el código. En el registro se documentan prompts y correcciones."
 
 **Autopregunta del expositor:** "¿Qué hacemos cuando la IA propone un comando que no existe? Lo comprobamos en la máquina del equipo, buscamos la alternativa correcta y dejamos el caso en el registro."
 
@@ -119,7 +119,7 @@
 
 **Tiempo:** 1 min · **Expositor:** José
 
-**Guion de exposición:** "El dashboard resume el estado del negocio y da acceso a cada módulo."
+**Guion de exposición:** "El dashboard resume el estado del negocio y da acceso a cada módulo. En la captura aparecen ocho prospectos y una cotización aprobada."
 
 **Autopregunta del expositor:** "¿Qué datos aparecen aquí? Son datos ficticios cargados para la demostración. No hay datos reales de clientes."
 
@@ -135,9 +135,9 @@
 
 **Tiempo:** 2 min · **Expositor:** José
 
-**Guion de exposición:** "En el catálogo se consultan los vehículos por tipo. En cotizaciones, el botón Eliminar aparece a la izquierda de Aprobar. Cuando el descuento supera el límite, la cotización queda pendiente y el gerente la aprueba."
+**Guion de exposición:** "En el catálogo se muestran los vehículos por tipo. En cotizaciones vemos registros pendientes y aprobados, junto con las acciones disponibles para el administrador."
 
-**Autopregunta del expositor:** "¿Cómo se calculan los totales? El servicio de cotizaciones calcula subtotal, descuento e IVA en un solo lugar, para que el resultado sea el mismo en todas las pantallas."
+**Autopregunta del expositor:** "¿Cómo se calculan los totales? El servicio aplica el descuento al precio de lista y redondea el resultado. No calcula ni añade IVA por separado. Está pendiente confirmar si el precio de lista ya incluye IVA; una afirmación anterior de la documentación asistida por IA fue incorrecta."
 
 ### Diapositiva 13: Catálogo de vehículos
 
@@ -169,7 +169,7 @@
 
 **Tiempo:** 1.5 min · **Expositor:** Antony
 
-**Guion de exposición:** "Lo que funcionó fue separar el backend en capas y probar la API antes de construir la interfaz. Lo que no funcionó fue depender de respuestas de IA sin verificarlas: algunos errores de sintaxis llegaron hasta la página. Para la siguiente etapa completaremos las pruebas automatizadas y el análisis estático."
+**Guion de exposición:** "Lo que funcionó fue separar el backend en capas y probar la API antes de construir la interfaz. Lo que no funcionó fue depender de respuestas de IA sin verificarlas: hubo errores de sintaxis y una descripción incorrecta del IVA. Esta última se corrigió en la documentación sin cambiar el código. Para la siguiente etapa completaremos las pruebas automatizadas y el análisis estático."
 
 **Autopregunta del expositor:** "¿Qué cambiaríamos en el proceso? Pedir cambios más pequeños y ejecutar la prueba inmediatamente después de cada uno."
 
@@ -188,8 +188,21 @@
 - Levantar la API con `npm start` desde `back_end` y el frontend con `php -S localhost:8080` desde `front_end`.
 - Tener los tres usuarios de demostración listos (Admin, Gerente y Vendedor).
 - Tener las capturas de respaldo de `capturas/` abiertas en caso de fallo.
+- Las capturas del 2 de diciembre de 2026 muestran la pantalla de acceso y los módulos con la cuenta Admin; los datos son ficticios. La navegación capturada no sustituye las pruebas de edición, eliminación o permisos de otros roles.
 - Si la sesión vence durante la demostración, volver a iniciar sesión.
 - Revisar esta guía al menos una vez antes de presentarla.
+
+### Entorno local preparado en este equipo
+
+- MariaDB usa una instancia aislada en `127.0.0.1:13306`, distinta de las bases de datos existentes. Si no está iniciada, abrir PowerShell y ejecutar:
+
+  ```powershell
+  & "C:\xampp\mysql\bin\mysqld.exe" "--defaults-file=$env:USERPROFILE\.autoventas-gt-dev\data\my.ini" --bind-address=127.0.0.1 --console
+  ```
+
+- En otra terminal, desde `back_end`, ejecutar `npm start`. Con Apache de XAMPP iniciado, abrir `http://localhost/proyecto_IS2/front_end/`. Como alternativa, desde `front_end`, ejecutar `C:\xampp\php\php.exe -S localhost:8080` y abrir `http://localhost:8080`.
+- Las cuentas son `admin@autoventas.test`, `gerente@autoventas.test` y `vendedor@autoventas.test`. Sus contraseñas están en el archivo local `back_end\.env`; no compartirlo ni subirlo al repositorio.
+- La base ya fue inicializada con `db\schema.sql` y `scripts\seed.js`. Volver a ejecutar el seed actualiza las contraseñas de estas cuentas con los valores del archivo local.
 
 ## Referencias
 

@@ -45,7 +45,7 @@ Este apartado identifica los riesgos del proyecto en cuatro categorías: técnic
 | R-05 | Humano | Disponibilidad irregular de los integrantes por cargas académicas. | 2 | 3 | 6 | Asignar HU por integrante y revisar avances en reuniones semanales. | Mover HU Should o Could al siguiente sprint. Las HU Must se mantienen. |
 | R-06 | Humano | Nivel desigual en Node.js y PHP entre los integrantes. | 2 | 2 | 4 | Revisiones cruzadas de código y documentación de la arquitectura. | Sesiones de apoyo entre compañeros y revisión del código en pareja. |
 | R-07 | Operativo | Subestimación del esfuerzo en historias grandes (HU-10 con 8 SP). | 2 | 2 | 4 | Estimación con Fibonacci. Reserva de 38 HH de contingencia (ver punto 10). | Dividir la HU en subtareas y reestimar en la planificación del sprint. |
-| R-08 | Operativo | Error en el cálculo de totales de cotización (subtotal, descuento, IVA). | 1 | 3 | 3 | Cálculo centralizado en el servicio de cotizaciones y pruebas de los casos con y sin descuento. | Corregir el servicio y repetir las pruebas de regresión. |
+| R-08 | Operativo | Error o interpretación incorrecta del cálculo de totales y del tratamiento del IVA en las cotizaciones. | 1 | 3 | 3 | Revisar el cálculo centralizado y contrastar la documentación con el código. | Aclarar el tratamiento tributario y, si se cambia la regla, repetir las pruebas de regresión. |
 | R-09 | Operativo | Cambios de alcance solicitados durante el desarrollo. | 3 | 2 | 6 | Proceso formal de gestión de cambios (punto 11). | Evaluar el impacto y aplazar el cambio a una versión posterior si afecta el MVP. |
 | R-10 | IA | El código generado por IA contiene errores de sintaxis, rutas inexistentes o supuestos incorrectos sobre el entorno. | 3 | 3 | 9 | Revisión humana de cada cambio, verificación en ejecución y prompts de corrección documentados. | Revertir el cambio, corregir el archivo y registrar el error en el registro de prompts. |
 | R-11 | IA | Dependencia excesiva de la IA y pérdida de comprensión del código por parte del equipo. | 2 | 2 | 4 | Cada integrante explica los módulos que revisa. El equipo documenta las decisiones de diseño. | Sesiones de explicación del código antes de la presentación. |
@@ -191,6 +191,8 @@ Después de las pruebas se eliminaron los registros de prueba de la base de dato
 | Pantalla de inicio de sesión con imagen de fondo | El card de login queda sobre la imagen. | Aprobado. Captura en el navegador. |
 | Datos de demostración en el dashboard y en los módulos | Los datos aparecen en cada página. | Aprobado. Capturas en `capturas/`. |
 
+El 2 de diciembre de 2026 se inició sesión como Admin en el entorno local y se capturaron el acceso, el dashboard, clientes, prospectos, vehículos, cotizaciones y usuarios. Las capturas muestran datos ficticios y confirman la navegación y visualización; no constituyen una prueba nueva de las operaciones de modificación ni de los otros roles.
+
 #### 12.3.3 Pruebas pendientes
 
 - Pruebas automatizadas (unitarias y de integración) para la API y el frontend.
@@ -208,6 +210,7 @@ Después de las pruebas se eliminaron los registros de prueba de la base de dato
 | D-01 | Error 500 por falta de la extensión cURL en PHP. | Entorno. | Instalar `php-curl`. |
 | D-02 | Error de sintaxis en `prospectos.php` y `cotizaciones.php` al agregar el atributo de confirmación. | Cambio asistido por IA. | Se eliminó una comilla de más. Se registró el caso. |
 | D-03 | Puerto 3000 ocupado por otro servicio. | Entorno. | Se usa el puerto 3001 (CR-02). |
+| D-04 | La documentación asistida por IA afirmó que el sistema calculaba IVA, pero esa afirmación no se verificó contra el código. | Error documental generado con apoyo de IA y no detectado en la revisión. | Se corrigió la documentación: el sistema aplica el descuento al precio de lista y no calcula ni añade IVA por separado. Está pendiente confirmar si el precio de lista ya incluye IVA. No se modificó el código. |
 
 ### 12.5 Validación del contenido generado por IA
 
@@ -276,7 +279,7 @@ El MVP cubre los módulos indispensables para operar el CRM. La tabla indica el 
 | HU-07 | Convertir prospecto en cliente | Should | 3 | Implementada. | Endpoint de conversión. Se probó con éxito. |
 | HU-08 | Registrar vehículos en catálogo | Must | 3 | Implementada (API y vista). | Alta, edición y eliminación. Edición y eliminación solo para Admin. El alta (`POST`) está abierta a cualquier usuario autenticado; decisión pendiente de revisar. |
 | HU-09 | Consultar catálogo con filtros | Must | 3 | Parcial. | Listado, detalle y tipos. Filtros combinables pendientes. |
-| HU-10 | Crear cotización | Must | 8 | Implementada. | Cálculo de subtotal, descuento e IVA. Aprobación de descuentos por gerente. Edición y eliminación (solo Admin). Reserva de vehículo pendiente. |
+| HU-10 | Crear cotización | Must | 8 | Implementada. | Total calculado a partir del precio de lista y el descuento; no se calcula ni añade IVA por separado. Aprobación de descuentos por gerente. Edición y eliminación (solo Admin). Reserva de vehículo pendiente. |
 | HU-11 | Generar PDF de cotización | Should | 5 | No implementada. | Pendiente para la tercera entrega. |
 | HU-12 | Reporte de embudo | Should | 5 | Implementada (API). | Conteo y monto por etapa. Filtros por período y vendedor pendientes. |
 | HU-13 | Reporte de ventas por vendedor | Should | 5 | Implementada (API). | Monto por vendedor. Comparativo por período pendiente. |
@@ -288,6 +291,7 @@ El MVP cubre los módulos indispensables para operar el CRM. La tabla indica el 
 - Todas las HU Must tienen al menos una parte implementada.
 - Las HU Must con pendientes (HU-02, HU-05, HU-06 y HU-09) son las prioridades para completar antes de la presentación final.
 - Las HU Should y Could sin implementar (HU-11 y HU-15) se documentan como trabajo posterior.
+- En las cotizaciones, el total es el precio de lista menos el descuento, redondeado a dos decimales. El sistema no calcula ni añade IVA por separado; está pendiente confirmar si el precio de lista ya lo incluye. Por ejemplo, Q100 con 10 % de descuento dan Q90. La afirmación anterior sobre el IVA fue un error documental asistido por IA (D-04).
 
 ### 13.3 Arquitectura
 
@@ -313,6 +317,7 @@ El MVP cubre los módulos indispensables para operar el CRM. La tabla indica el 
 - Algunos cambios asistidos por IA introdujeron errores de sintaxis que no se detectaron hasta cargar la página.
 - Las instrucciones de ejecución asumieron un script `dev` que no existía en el proyecto. Esto generó confusión al levantar el backend.
 - Faltó verificar la extensión cURL de PHP antes de ejecutar la interfaz.
+- Se aceptó una afirmación asistida por IA sobre el cálculo de IVA sin contrastarla con el código. La revisión posterior detectó el error documental D-04 y permitió aclararlo sin modificar el sistema.
 
 ### 14.3 Beneficios del uso de IA
 
@@ -331,6 +336,7 @@ El MVP cubre los módulos indispensables para operar el CRM. La tabla indica el 
 
 - Verificar el entorno (versión de PHP, extensiones y puertos) antes de cada sesión de trabajo.
 - Pedir a la IA cambios pequeños y verificables, y ejecutar la prueba inmediatamente después.
+- Contrastar las reglas de negocio documentadas con su implementación y confirmar expresamente si los precios incluyen impuestos.
 - Completar las pruebas automatizadas, la prueba de vencimiento de sesión y el análisis estático antes de la tercera entrega.
 - Decidir si el alta de vehículos debe ser solo para Admin.
 
@@ -359,7 +365,7 @@ La presentación tiene una duración máxima de 20 minutos. La distribución pro
 - Levantar la API con `npm start` desde la carpeta `back_end` y el frontend con `php -S localhost:8080` desde la carpeta `front_end`.
 - Tener preparados datos de prueba ficticios y los tres usuarios de demostración (Admin, Gerente y Vendedor).
 - Tener una captura de respaldo de cada módulo en caso de fallo de red o de servicio.
-- Las capturas están en la carpeta `capturas/` y las imágenes de vehículos en `imagenes_vehiculos/`.
+- Las capturas locales actualizadas están en la carpeta `capturas/` y las imágenes de vehículos en `imagenes_vehiculos/`.
 
 ---
 
