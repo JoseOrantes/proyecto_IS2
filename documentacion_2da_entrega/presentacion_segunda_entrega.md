@@ -234,33 +234,67 @@ El frontend no consulta la base de datos. Todo acceso pasa por la API.
 - Pruebas funcionales de la API con cURL. Todas aprobadas.
 - Restricción por rol verificada con respuesta 403.
 - Prueba de interfaz: alta, consulta y eliminación de un cliente de prueba.
-- Pendiente: pruebas automatizadas, prueba de vencimiento de sesión y análisis estático.
+- **Pendiente:** pruebas automatizadas (cobertura 0%), prueba de vencimiento de sesión, ESLint y PHPStan/PHP_CodeSniffer.
+
+*Nota.* Pruebas realizadas en el entorno local.
 
 ---
 
-## Slide 16: Lecciones aprendidas
+## Slide 16: Análisis con SonarQube: proceso
+
+![Consola del escáner](capturas_sonarqube/03_consola_scanner.png)
+
+**Figura 18.** *Consola del escáner de SonarQube con análisis exitoso*
+
+- Servidor SonarQube Community en Docker, puerto 9000, con el proyecto `autoventas-gt`.
+- Escáner `sonar-scanner-cli` sobre `back_end/src`, `back_end/scripts` y `front_end`.
+- Se excluyeron `node_modules` y la librería Bootstrap, que no es código propio del equipo.
+- Resultado: análisis exitoso en 13.5 s y Quality Gate aprobado.
+
+*Nota.* Salida real del escáner. Se omitieron el token y las credenciales.
+
+---
+
+## Slide 17: Análisis con SonarQube: resultados
+
+| Resumen del proyecto | Lista de hallazgos |
+|----------------------|--------------------|
+| ![Resumen](capturas_sonarqube/01_sonarqube_dashboard.png) | ![Hallazgos](capturas_sonarqube/02_sonarqube_issues.png) |
+
+**Figura 19.** *Resumen del proyecto (izquierda) y lista de hallazgos (derecha) en SonarQube*
+
+- **Resultado:** 1,849 líneas; 0 bugs; 0 hotspots de seguridad; duplicación 0 %; cobertura 0 %.
+- **Vulnerabilidad (1):** cookie sin flag `secure` en `front_end/db/db.php`. Solo aplica con HTTPS, por diseño.
+- **Code smells (17):** 16 `switch` sin `break` en `front_end/index.php`, sin caída real porque `notificar()` redirige y termina; y 1 expresión regular en `usuarios.service.js` (línea 7).
+- **Fiabilidad:** A en la vista clásica (0 bugs); C en la vista de calidad de software por el issue de la expresión regular.
+
+---
+
+## Slide 18: Lecciones aprendidas
 
 ![Lista de verificación](imagenes_genericas/s16_lecciones.png)
 
-**Figura 18.** *Lista de verificación de lecciones aprendidas*
+**Figura 20.** *Lista de verificación de lecciones aprendidas*
 
 **Qué funcionó:** capas separadas, pruebas directas de la API y configuración por variables de entorno.
 
 **Qué no funcionó:** errores de sintaxis de la IA y una afirmación documental incorrecta sobre el IVA, no detectada inicialmente.
 
-**Próximos pasos:** pruebas automatizadas, análisis estático y entrega final.
+**Próximos pasos:** pruebas automatizadas, corregir los hallazgos de SonarQube, ejecutar ESLint y PHPStan/PHP_CodeSniffer, y entrega final.
 
 ---
 
-## Slide 17: Cierre
+## Slide 19: Cierre
 
 ![Concesionaria nocturna](imagenes_genericas/s17_cierre_concesionaria.png)
 
-**Figura 19.** *Concesionaria de noche con vehículos*
+**Figura 21.** *Concesionaria de noche con vehículos*
 
 Gracias.
 
 Preguntas y comentarios.
+
+Repositorio: https://github.com/JoseOrantes/proyecto_IS2. Código fuente: `codigo_fuente_segunda_entrega.zip`.
 
 ---
 

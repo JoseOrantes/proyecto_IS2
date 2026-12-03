@@ -13,10 +13,11 @@ const SEED_USERS = [
 
 async function main() {
   const schema = fs.readFileSync(path.join(__dirname, '..', 'db', 'schema.sql'), 'utf8');
+  const [estructura, datosDemo] = schema.split('-- Datos de demostración');
   const connection = await mysql.createConnection({ ...env.db, database: undefined, multipleStatements: true });
 
   try {
-    await connection.query(schema);
+    await connection.query(estructura);
     await connection.query(`USE ${env.db.database}`);
 
     for (const usuario of SEED_USERS) {
@@ -31,6 +32,9 @@ async function main() {
         [usuario.nombre, usuario.email, passwordHash, usuario.rol]
       );
     }
+
+    // Los datos de demostración referencian usuarios por ID, por eso se ejecutan después de crearlos.
+    await connection.query(`-- Datos de demostración${datosDemo}`);
 
     console.log('Base de datos y usuarios de demostración listos.');
   } finally {

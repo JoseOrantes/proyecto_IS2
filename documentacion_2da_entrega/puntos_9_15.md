@@ -22,7 +22,7 @@ El objetivo general del proyecto es aprender a desarrollar software recorriendo 
 
 La segunda entrega corresponde a los puntos 9 al 15 del enunciado: gestión de riesgos, gestión de la triple restricción (alcance, tiempo y costo), gestión de cambios, calidad, producto mínimo viable, lecciones aprendidas y presentación final. Cada sección describe las decisiones tomadas, la evidencia del uso de IA y los ajustes que el equipo realizó sobre los resultados generados.
 
-El documento se organiza en las secciones 9 a 15, seguidas de las conclusiones y las referencias. El código fuente y el ejecutable se entregan por separado, junto con la presentación de 20 minutos.
+El documento se organiza en las secciones 9 a 15, seguidas de las conclusiones, las referencias y un anexo con los comandos del análisis de SonarQube. El código fuente se encuentra en el repositorio [github.com/JoseOrantes/proyecto_IS2](https://github.com/JoseOrantes/proyecto_IS2) y se entrega también como archivo comprimido (codigo_fuente_segunda_entrega.zip), junto con la presentación de 20 minutos.
 
 ---
 
@@ -56,7 +56,7 @@ Este apartado identifica los riesgos del proyecto en cuatro categorías: técnic
 
 ### 9.2 Riesgos críticos y seguimiento
 
-Los riesgos R-05, R-09 y R-10 son los de mayor criticidad. R-10 ya se materializó durante el desarrollo: un cambio en las vistas PHP introdujo un error de sintaxis (una cadena cerrada antes de tiempo) que impidió cargar la página de prospectos. Se corrigió y el caso quedó registrado en el registro de prompts.
+Los riesgos con criticidad de 6 o más son R-01, R-05, R-09, R-10 y R-12. R-10 es el de mayor criticidad (9) y ya se materializó durante el desarrollo: un cambio en las vistas PHP introdujo un error de sintaxis (una cadena cerrada antes de tiempo) que impidió cargar la página de prospectos. Se corrigió y el caso quedó registrado en el registro de prompts.
 
 ---
 
@@ -97,9 +97,27 @@ La triple restricción relaciona alcance, tiempo y costo. Un cambio en cualquier
 
 Todo cambio al alcance, al calendario o a los requisitos sigue el mismo flujo. El proceso evita cambios no controlados y deja trazabilidad.
 
-### 11.1 Flujo del proceso
+### 11.1 Plantilla de la solicitud de cambio
 
 **Tabla 4**
+
+*Plantilla de la solicitud de cambio (CR-xx)*
+
+| Campo | Contenido |
+|-------|-----------|
+| ID | Identificador consecutivo CR-xx. |
+| Fecha de registro | Fecha en que se presenta la solicitud. |
+| Solicitante | Integrante del equipo o cliente que la presenta. |
+| Descripción | Cambio solicitado, con el detalle necesario para evaluarlo. |
+| Motivo | Razón del cambio: defecto, requisito nuevo o restricción técnica. |
+| Prioridad | Alta, media o baja. |
+| HU afectadas | Historias de usuario que cambian, con su ID y prioridad. |
+| Impacto estimado | SP, HH y efecto en el calendario, según el análisis del punto 10. |
+| Decisión | Aceptado, rechazado o aplazado, con fecha y responsable. |
+
+### 11.2 Flujo del proceso
+
+**Tabla 5**
 
 *Etapas del proceso de gestión de cambios*
 
@@ -111,9 +129,9 @@ Todo cambio al alcance, al calendario o a los requisitos sigue el mismo flujo. E
 | 4. Implementación | Integrante asignado | Se desarrolla el cambio, se prueba y se documenta. | Código revisado y documentación actualizada. |
 | 5. Cierre | Equipo | Se verifica el cambio contra los criterios de aceptación y se actualiza el registro. | Cambio cerrado en el registro. |
 
-### 11.2 Registro de cambios
+### 11.3 Registro de cambios
 
-**Tabla 5**
+**Tabla 6**
 
 *Registro de solicitudes de cambio*
 
@@ -143,16 +161,34 @@ Cada cambio se revisa antes de considerarse terminado. La revisión verifica el 
 
 Se revisan los nombres de variables y funciones, el manejo de errores y que no existan secretos en el código.
 
-Las revisiones se registran con el hallazgo, la corrección y la fecha.
+Los hallazgos se registran con su corrección en la Tabla 10 (defectos detectados) y en el registro de prompts.
 
 ### 12.2 Análisis estático
 
-**Estado: planificado.** No se ha ejecutado todavía una herramienta de análisis estático sobre el código del proyecto.
+**Estado: SonarQube ejecutado; ESLint, PHP_CodeSniffer y PHPStan pendientes.** Se ejecutó SonarQube Community Edition (SonarSource, s. f.), versión LTS en contenedor Docker, sobre el código propio del proyecto: la carpeta `back_end/src`, `back_end/scripts` y `front_end`. Se excluyeron `node_modules`, Bootstrap, las hojas de estilo y las imágenes, porque son código de terceros o recursos estáticos.
 
-- **Backend (Node.js):** ESLint para detectar errores y malas prácticas. SonarQube Community Edition para métricas de calidad, duplicación y vulnerabilidades.
-- **Frontend (PHP):** PHP_CodeSniffer para el estilo de código y PHPStan para el análisis de tipos y errores.
+**Tabla 7**
 
-Los resultados se documentarán en la tercera entrega, junto con las métricas de cumplimiento.
+*Resultados del análisis con SonarQube*
+
+| Métrica | Resultado |
+|---------|-----------|
+| Líneas de código analizadas | 1,849 |
+| Quality Gate | Aprobado (OK) |
+| Bugs | 0 (calificación de confiabilidad A) |
+| Vulnerabilidades | 1, de severidad menor (calificación de seguridad B) |
+| Code smells | 17 (calificación de mantenibilidad A) |
+| Hotspots de seguridad | 0 |
+| Duplicación | 0.0 % |
+| Cobertura de pruebas | 0 % (aún no existen pruebas automatizadas) |
+
+Los hallazgos son los siguientes:
+
+- **Vulnerabilidad menor:** la cookie de sesión se crea sin la marca `secure` en `front_end/db/db.php`. La marca se activa solo cuando hay HTTPS, por diseño, y el servidor de producción sirve la aplicación por HTTPS.
+- **16 hallazgos BLOCKER (code smells):** casos de `switch` sin `break` en `front_end/index.php`. En la práctica no provocan ejecución en cadena, porque la función `notificar()` siempre redirige y termina la ejecución. Aun así, se recomienda agregar `break` a cada caso para que el código sea explícito.
+- **1 hallazgo MAJOR (code smell):** la expresión regular de validación de correo en `back_end/src/services/usuarios.service.js` puede tardar más de lo necesario con entradas largas (retroceso excesivo). Se recomienda simplificarla.
+
+Las correcciones de estos hallazgos quedan como tarea pendiente para la tercera entrega. ESLint, PHP_CodeSniffer y PHPStan no se han ejecutado todavía y se incluirán en la tercera entrega, junto con las pruebas automatizadas y la cobertura.
 
 ### 12.3 Pruebas
 
@@ -160,7 +196,7 @@ Los resultados se documentarán en la tercera entrega, junto con las métricas d
 
 Se realizaron pruebas funcionales de la API con peticiones HTTP (cURL) sobre el backend levantado en el puerto 3001.
 
-**Tabla 6**
+**Tabla 8**
 
 *Pruebas funcionales de la API*
 
@@ -179,7 +215,7 @@ Después de las pruebas se eliminaron los registros de prueba de la base de dato
 
 #### 12.3.2 Pruebas de la interfaz y de la segunda entrega
 
-**Tabla 7**
+**Tabla 9**
 
 *Pruebas de la interfaz y de la segunda entrega*
 
@@ -201,7 +237,7 @@ El 2 de diciembre de 2026 se inició sesión como Admin en el entorno local y se
 
 ### 12.4 Defectos detectados
 
-**Tabla 8**
+**Tabla 10**
 
 *Defectos detectados durante el desarrollo*
 
@@ -222,7 +258,7 @@ El 2 de diciembre de 2026 se inició sesión como Admin en el entorno local y se
 
 ### 12.6 Controles de seguridad
 
-**Tabla 9**
+**Tabla 11**
 
 *Controles de seguridad implementados*
 
@@ -241,7 +277,7 @@ El 2 de diciembre de 2026 se inició sesión como Admin en el entorno local y se
 
 ### 12.7 Roles y permisos
 
-**Tabla 10**
+**Tabla 12**
 
 *Permisos por rol para cada módulo y acción*
 
@@ -264,7 +300,7 @@ El MVP cubre los módulos indispensables para operar el CRM. La tabla indica el 
 
 ### 13.1 Estado de las historias de usuario
 
-**Tabla 11**
+**Tabla 13**
 
 *Estado de las historias de usuario al cierre de la entrega*
 
@@ -337,7 +373,7 @@ El MVP cubre los módulos indispensables para operar el CRM. La tabla indica el 
 - Verificar el entorno (versión de PHP, extensiones y puertos) antes de cada sesión de trabajo.
 - Pedir a la IA cambios pequeños y verificables, y ejecutar la prueba inmediatamente después.
 - Contrastar las reglas de negocio documentadas con su implementación y confirmar expresamente si los precios incluyen impuestos.
-- Completar las pruebas automatizadas, la prueba de vencimiento de sesión y el análisis estático antes de la tercera entrega.
+- Completar las pruebas automatizadas, la prueba de vencimiento de sesión, el análisis con ESLint, PHP_CodeSniffer y PHPStan, y corregir los hallazgos de SonarQube antes de la tercera entrega.
 - Decidir si el alta de vehículos debe ser solo para Admin.
 
 ---
@@ -346,7 +382,7 @@ El MVP cubre los módulos indispensables para operar el CRM. La tabla indica el 
 
 La presentación tiene una duración máxima de 20 minutos. La distribución propuesta es la siguiente:
 
-**Tabla 12**
+**Tabla 14**
 
 *Distribución propuesta de la presentación de 20 minutos*
 
@@ -356,9 +392,10 @@ La presentación tiene una duración máxima de 20 minutos. La distribución pro
 | 2 a 5 | Proceso | Metodología ágil, sprints, backlog y roles. | Backlog y planificación. |
 | 5 a 8 | Evidencia de IA | Uso de la IA, prompts principales, errores detectados y correcciones. | Registro de prompts. |
 | 8 a 11 | Arquitectura | Backend en Node.js, frontend en PHP, MariaDB, CORS, bcrypt, roles y seguridad de sesión. | Diagrama de arquitectura. |
-| 11 a 16 | MVP | Demostración: login, clientes, prospectos, catálogo, cotizaciones, usuarios y reportes. | Capturas de pantalla e imágenes de vehículos. |
-| 16 a 18 | Riesgos y calidad | Riesgos críticos, pruebas realizadas y plan de análisis estático. | Registro de riesgos y tabla de pruebas. |
-| 18 a 20 | Lecciones y cierre | Lo aprendido, limitaciones de la IA y próximos pasos. | Resumen de lecciones. |
+| 11 a 15 | MVP | Demostración: login, clientes, prospectos, catálogo, cotizaciones, usuarios y reportes. | Capturas de pantalla e imágenes de vehículos. |
+| 15 a 16.5 | Calidad y pruebas | Pruebas funcionales, restricción por rol y pruebas pendientes. | Registro de pruebas. |
+| 16.5 a 18.5 | Análisis con SonarQube | Proceso del análisis, resultados, hallazgos y fiabilidad en dos vistas. | Consola y capturas de SonarQube. |
+| 18.5 a 20 | Lecciones y cierre | Lo aprendido, limitaciones de la IA y próximos pasos. | Resumen de lecciones. |
 
 ### 15.1 Preparación de la demostración
 
@@ -383,7 +420,7 @@ Los resultados principales de la segunda entrega son los siguientes:
 - La arquitectura separa el frontend en PHP del backend en Node.js con Express y la base de datos en MariaDB, y todo el acceso a datos pasa por la API.
 - Se gestionaron los riesgos, la triple restricción y los cambios con registros verificables.
 
-Como pasos siguientes, el equipo debe completar las pruebas automatizadas, la prueba de vencimiento de sesión y el análisis estático. Cada decisión de IA que se incorpore debe seguir pasando por la verificación humana descrita en la sección 12.5.
+Como pasos siguientes, el equipo debe completar las pruebas automatizadas, el análisis con ESLint y PHPStan, y corregir los hallazgos de SonarQube. Toda decisión de IA sigue la verificación humana de la sección 12.5.
 
 ## Referencias
 
@@ -398,3 +435,50 @@ OpenJS Foundation. (s. f.-b). *Node.js documentation*. https://nodejs.org/docs/
 PHP Documentation Group. (s. f.). *Manual de PHP*. https://www.php.net/manual/es/
 
 Provos, N., y Mazières, D. (1999). A future-adaptive password scheme. En *Proceedings of the 1999 USENIX Annual Technical Conference, FREENIX Track*. USENIX Association.
+
+SonarSource. (s. f.). *SonarQube Community Edition documentation*. https://docs.sonarsource.com/sonarqube-community-build/
+
+## Anexo A. Comandos para el análisis con SonarQube
+
+El análisis se ejecutó en local, sin servicios externos. SonarQube Community corre en Docker y el scanner también corre en Docker.
+
+> **Nota:** los comandos son una reconstrucción de la configuración usada en la prueba. Los argumentos exactos de la primera ejecución no quedaron guardados, pero estos reproducen el mismo análisis.
+
+### A.1 Levantar el servidor SonarQube
+
+```bash
+docker run -d --name sonarqube-autoventas -p 9000:9000 sonarqube:community
+```
+
+Esperar a que el servidor esté listo y abrir `http://localhost:9000` (usuario inicial `admin`). Al primer ingreso, cambiar la contraseña y crear el proyecto `autoventas-gt`. Generar un token en **My Account → Security**.
+
+### A.2 Ejecutar el scanner
+
+Desde la raíz del repositorio:
+
+```bash
+docker run --rm --network host \
+  -e SONAR_TOKEN="ACA_VA_LA_CLAVE" \
+  -v "$(pwd):/usr/src" \
+  -w /usr/src \
+  sonarsource/sonar-scanner-cli \
+  -Dsonar.host.url=http://localhost:9000 \
+  -Dsonar.projectKey=autoventas-gt \
+  -Dsonar.projectName="AutoVentas GT" \
+  -Dsonar.sources=front_end,back_end \
+  -Dsonar.exclusions="**/node_modules/**,**/bootstrap*/**"
+```
+
+- `SONAR_TOKEN` es la variable que lee el scanner. El token no se pasa como argumento para que no quede en el historial de comandos.
+- `ACA_VA_LA_CLAVE` es un placeholder. Reemplazarlo por el token real solo en la ejecución local y nunca subirlo al repositorio.
+- `**/bootstrap*/**` excluye la librería Bootstrap, que no es código del equipo. Sin esta exclusión, el conteo de líneas sube de 1849 a unas 5274.
+
+### A.3 Consultar resultados
+
+Los resultados aparecen en `http://localhost:9000/dashboard?id=autoventas-gt`. La métrica de referencia del análisis fue Quality Gate aprobado, con 1849 líneas de código, 0 bugs, 1 vulnerabilidad y 17 code smells.
+
+### A.4 Detener el servidor
+
+```bash
+docker stop sonarqube-autoventas
+```

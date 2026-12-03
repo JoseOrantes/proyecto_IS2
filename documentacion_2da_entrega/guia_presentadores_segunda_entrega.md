@@ -35,9 +35,10 @@
 | 3 a 6 | Riesgos y triple restricción | 4 y 5 | Antony y Pedro |
 | 6 a 8 | Uso de la IA | 6 | Pedro |
 | 8 a 11 | Arquitectura y seguridad | 7 y 8 | José |
-| 11 a 16 | Demostración del MVP | 9 a 14 | José (Pedro apoya con el navegador) |
-| 16 a 18 | Calidad y pruebas | 15 | Pedro |
-| 18 a 20 | Lecciones y cierre | 16 y 17 | Antony |
+| 11 a 15 | Demostración del MVP | 9 a 14 | José (Pedro apoya con el navegador) |
+| 15 a 16.5 | Calidad y pruebas | 15 | Pedro |
+| 16.5 a 18.5 | Análisis con SonarQube | 16 y 17 | Pedro |
+| 18.5 a 20 | Lecciones y cierre | 18 y 19 | Antony |
 
 ---
 
@@ -159,21 +160,37 @@
 
 ### Diapositiva 15: Calidad y pruebas
 
-**Tiempo:** 2 min · **Expositor:** Pedro
+**Tiempo:** 1.5 min · **Expositor:** Pedro
 
-**Guion de exposición:** "Probamos la API con peticiones directas. Las pruebas cubrieron inicio de sesión, conversión de prospectos, aprobación de descuentos, reportes y restricciones por rol. En la interfaz probamos el alta, la consulta y la eliminación de un cliente de prueba. Lo que falta es automatizar las pruebas, probar el vencimiento de la sesión y ejecutar el análisis estático."
+**Guion de exposición:** "Probamos la API con peticiones directas. Las pruebas cubrieron inicio de sesión, conversión de prospectos, aprobación de descuentos, reportes y restricciones por rol. En la interfaz probamos el alta, la consulta y la eliminación de un cliente de prueba. Lo que falta es automatizar las pruebas, probar el vencimiento de la sesión y ejecutar ESLint, PHP_CodeSniffer y PHPStan, que todavía no se han ejecutado."
 
 **Autopregunta del expositor:** "¿Qué significa que una prueba esté pendiente? Que todavía no la hemos ejecutado. Lo decimos abiertamente en el documento y lo incluimos en la siguiente entrega."
 
-### Diapositiva 16: Lecciones aprendidas
+### Diapositiva 16: Análisis con SonarQube: proceso
 
-**Tiempo:** 1.5 min · **Expositor:** Antony
+**Tiempo:** 1 min · **Expositor:** Pedro
 
-**Guion de exposición:** "Lo que funcionó fue separar el backend en capas y probar la API antes de construir la interfaz. Lo que no funcionó fue depender de respuestas de IA sin verificarlas: hubo errores de sintaxis y una descripción incorrecta del IVA. Esta última se corrigió en la documentación sin cambiar el código. Para la siguiente etapa completaremos las pruebas automatizadas y el análisis estático."
+**Guion de exposición:** "Para el análisis estático levantamos SonarQube Community en Docker y ejecutamos el escáner sobre nuestro código: back_end/src, back_end/scripts y front_end. Excluimos node_modules y la librería Bootstrap, que no escribimos nosotros. El análisis terminó con éxito en 13.5 segundos y el Quality Gate quedó aprobado. En la consola se ve el registro real del escáner; el token y las credenciales no aparecen."
+
+**Autopregunta del expositor:** "¿Por qué excluir Bootstrap? Porque es una librería de terceros. Incluirla elevaba el conteo a más de 5,000 líneas y generaba hallazgos que no podemos corregir en nuestro código."
+
+### Diapositiva 17: Análisis con SonarQube: resultados
+
+**Tiempo:** 1 min · **Expositor:** Pedro
+
+**Guion de exposición:** "El resumen muestra 1,849 líneas, 0 bugs, 0 hotspots de seguridad y 0 % de duplicación. Hay una vulnerabilidad: la cookie sin la bandera secure en front_end/db/db.php, que solo se activa bajo HTTPS por diseño. Hay 17 code smells: 16 por switch sin break en front_end/index.php, que no causan una caída real porque notificar() siempre redirige y termina; y 1 por una expresión regular con retroceso excesivo en usuarios.service.js, línea 7. La fiabilidad es A en la vista clásica y C en la vista de calidad de software, por ese único issue. La cobertura es 0 % porque aún no hay pruebas automatizadas, y eso es lo que sigue."
+
+**Autopregunta del expositor:** "¿Que el Quality Gate esté aprobado significa que no hay problemas? No. Significa que cumple las condiciones configuradas. Los code smells siguen abiertos y los documentamos como pendientes."
+
+### Diapositiva 18: Lecciones aprendidas
+
+**Tiempo:** 1 min · **Expositor:** Antony
+
+**Guion de exposición:** "Lo que funcionó fue separar el backend en capas y probar la API antes de construir la interfaz. Lo que no funcionó fue depender de respuestas de IA sin verificarlas: hubo errores de sintaxis y una descripción incorrecta del IVA. Esta última se corrigió en la documentación sin cambiar el código. Para la siguiente etapa completaremos las pruebas automatizadas, revisaremos los code smells reportados por SonarQube y ejecutaremos ESLint, PHP_CodeSniffer y PHPStan."
 
 **Autopregunta del expositor:** "¿Qué cambiaríamos en el proceso? Pedir cambios más pequeños y ejecutar la prueba inmediatamente después de cada uno."
 
-### Diapositiva 17: Cierre
+### Diapositiva 19: Cierre
 
 **Tiempo:** 0.5 min · **Expositor:** Antony
 
@@ -185,6 +202,7 @@
 
 ## 4. Preparación antes de la presentación
 
+- Código fuente: repositorio https://github.com/JoseOrantes/proyecto_IS2 y el archivo `codigo_fuente_segunda_entrega.zip` dentro de `documentacion_2da_entrega/`.
 - Levantar la API con `npm start` desde `back_end` y el frontend con `php -S localhost:8080` desde `front_end`.
 - Tener los tres usuarios de demostración listos (Admin, Gerente y Vendedor).
 - Tener las capturas de respaldo de `capturas/` abiertas en caso de fallo.
